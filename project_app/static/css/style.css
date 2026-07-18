@@ -1,0 +1,245 @@
+/* Design System and Variables */
+:root {
+    --primary-color: hsl(220, 90%, 56%);
+    --primary-hover: hsl(220, 90%, 46%);
+    --primary-light: hsla(220, 90%, 56%, 0.08);
+    
+    --secondary-color: hsl(260, 85%, 62%);
+    --secondary-light: hsla(260, 85%, 62%, 0.08);
+    
+    --success-color: hsl(150, 80%, 38%);
+    --success-light: hsla(150, 80%, 38%, 0.1);
+    
+    --warning-color: hsl(38, 95%, 50%);
+    --warning-light: hsla(38, 95%, 50%, 0.1);
+    
+    --danger-color: hsl(355, 80%, 55%);
+    --danger-light: hsla(355, 80%, 55%, 0.1);
+    
+    --dark-color: hsl(224, 25%, 12%);
+    --light-color: hsl(210, 30%, 98%);
+    
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --border-radius-sm: 8px;
+    --border-radius-md: 16px;
+    --border-radius-lg: 24px;
+}
+
+/* Base Styles */
+body {
+    font-family: var(--font-body);
+    background-color: var(--light-color);
+    background-image: radial-gradient(at 0% 0%, hsla(220, 90%, 56%, 0.03) 0, transparent 50%),
+                      radial-gradient(at 50% 0%, hsla(260, 85%, 62%, 0.03) 0, transparent 50%);
+    color: hsl(224, 15%, 25%);
+    font-size: 0.95rem;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    color: var(--dark-color);
+    font-weight: 600;
+}
+
+/* Glassmorphism Classes */
+.bg-glass {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.bg-glass-dark {
+    background: rgba(15, 23, 42, 0.03);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(15, 23, 42, 0.05);
+}
+
+.bg-dark-glass {
+    background: rgba(15, 23, 42, 0.9) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    font-weight: 500;
+    transition: var(--transition-smooth);
+}
+
+.btn-primary:hover, .btn-primary:focus {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.btn-outline-primary {
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+    transition: var(--transition-smooth);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.rounded-pill {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+}
+
+/* Badges */
+.bg-primary-light {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.bg-success-light {
+    background-color: var(--success-light);
+    color: var(--success-color);
+}
+
+.bg-warning-light {
+    background-color: var(--warning-light);
+    color: var(--warning-color);
+}
+
+.bg-danger-light {
+    background-color: var(--danger-light);
+    color: var(--danger-color);
+}
+
+.bg-secondary-light {
+    background-color: var(--secondary-light);
+    color: var(--secondary-color);
+}
+
+/* Navbar */
+.navbar-brand .brand-text {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: -0.5px;
+}
+
+.navbar-brand i {
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: var(--transition-smooth);
+}
+
+/* Card Enhancements */
+.transition-card {
+    transition: var(--transition-smooth);
+}
+
+.hover-shadow:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+}
+
+.card {
+    border-radius: var(--border-radius-md);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Border gradients and coloring for detail cards */
+.border-top-primary {
+    border-top: 4px solid var(--primary-color) !important;
+}
+
+.border-top-warning {
+    border-top: 4px solid var(--warning-color) !important;
+}
+
+.border-top-info {
+    border-top: 4px solid var(--secondary-color) !important;
+}
+
+.border-left-success {
+    border-left: 5px solid var(--success-color) !important;
+}
+
+.border-left-danger {
+    border-left: 5px solid var(--danger-color) !important;
+}
+
+/* Text Gradients */
+.text-gradient {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Custom form checkbox/radio buttons */
+.custom-check, .custom-radio-btn {
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    transition: var(--transition-smooth);
+    cursor: pointer;
+}
+
+.custom-check:hover, .custom-radio-btn:hover {
+    border-color: var(--primary-color);
+    background-color: var(--primary-light) !important;
+}
+
+.form-check-input:checked + .form-check-label {
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.form-check-input:checked {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Lesson content custom rendering */
+.lesson-content p {
+    margin-bottom: 1.25rem;
+    line-height: 1.65;
+}
+
+/* Score indicators */
+.circle-check-wrapper {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* Avatar placeholder */
+.avatar-placeholder {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Utility layout extensions */
+.max-width-card {
+    max-width: 480px;
+}
+
+.line-height-relaxed {
+    line-height: 1.7;
+}
+
+.uppercase-text {
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .border-end-md {
+        border-end: 1px solid rgba(0, 0, 0, 0.08) !important;
+        border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+    }
+}

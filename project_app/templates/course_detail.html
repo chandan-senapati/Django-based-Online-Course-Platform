@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ course.name }} | AntigravityEdu{% endblock %}
+
+{% block content %}
+<div class="row g-4 my-3">
+    <!-- Course Banner & Info -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4 bg-glass">
+            {% if course.image %}
+                <img src="{{ course.image.url }}" class="img-fluid w-100 object-fit-cover" style="max-height: 350px;" alt="{{ course.name }}">
+            {% else %}
+                <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                    <i class="fa-solid fa-graduation-cap fa-5x opacity-50"></i>
+                </div>
+            {% endif %}
+            
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary-light text-primary rounded-pill px-3 py-2 small">Published: {{ course.pub_date|date:"F d, Y" }}</span>
+                    <span class="small text-muted"><i class="fa-solid fa-user-group me-1 text-primary"></i> {{ course.total_enrollment }} Students Enrolled</span>
+                </div>
+                
+                <h1 class="fw-bold mb-3">{{ course.name }}</h1>
+                <p class="text-muted">{{ course.description }}</p>
+                
+                <!-- Layout Toggle Link -->
+                <div class="mt-4 p-3 bg-light rounded-3 d-flex justify-content-between align-items-center">
+                    <span class="small text-muted"><i class="fa-solid fa-toggle-on text-primary me-1"></i> Prefer a detailed layout with collapse accordions?</span>
+                    <a href="{% url 'course_detail' course.id %}?layout=bootstrap" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btn-toggle-layout">
+                        Switch Layout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lessons Content -->
+        <h3 class="fw-bold mb-3"><i class="fa-solid fa-book me-2 text-primary"></i>Course Lessons</h3>
+        
+        {% if is_enrolled %}
+            {% if lessons %}
+                <div class="d-flex flex-column gap-3 mb-5">
+                    {% for lesson in lessons %}
+                        <div class="card border-0 shadow-sm rounded-4 bg-glass p-4" id="lesson-card-{{ lesson.id }}">
+                            <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-2">
+                                <h5 class="fw-bold mb-0 text-primary">
+                                    <span class="badge bg-primary text-white rounded-pill me-2">Lesson {{ forloop.counter }}</span>
+                                    {{ lesson.title }}
+                                </h5>
+                                <span class="small text-muted">Order: {{ lesson.order }}</span>
+                            </div>
+                            <div class="lesson-content text-muted small-line-height">
+                                {{ lesson.content|linebreaks }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info rounded-4 border-0 mb-5 shadow-sm">
+                    <i class="fa-solid fa-circle-info me-2 text-primary fs-5"></i>
+                    This course does not have any lessons yet. Please check back later.
+                </div>
+            {% endif %}
+
+            <!-- Exam Section -->
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5 bg-glass border-top-gradient">
+                <div class="card-header bg-dark text-white p-4">
+                    <h4 class="fw-bold mb-1"><i class="fa-solid fa-file-signature me-2 text-primary"></i>Final Course Examination</h4>
+                    <p class="small text-white-50 mb-0">Test your knowledge of the lessons above. Select one choice per question.</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    {% if submission %}
+                        <div class="text-center py-4 bg-light rounded-4 border border-secondary-subtle">
+                            <i class="fa-solid fa-circle-check text-success fa-3x mb-3"></i>
+                            <h5 class="fw-bold">Exam Already Completed!</h5>
+                            <p class="text-muted small">You scored <strong>{{ submission.score }} points</strong> on this exam.</p>
+                            <a href="{% url 'show_exam_result' %}" class="btn btn-primary rounded-pill px-4" id="btn-view-result">
+                                View Your Detailed Analysis
+                            </a>
+                        </div>
+                    {% else %}
+                        {% if questions %}
+                            <form action="{% url 'submit' %}" method="post" id="exam-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="course_id" value="{{ course.id }}">
+                                
+                                <div class="d-flex flex-column gap-4 mb-4">
+                                    {% for q in questions %}
+                                        <div class="question-block border-bottom pb-4" id="question-block-{{ q.id }}">
+                                            <h6 class="fw-bold mb-3 d-flex justify-content-between">
+                                                <span>Q{{ forloop.counter }}. {{ q.question_text }}</span>
+                                                <span class="badge bg-secondary-light text-secondary rounded-pill small">{{ q.grade }} Pt{{ q.grade|pluralize }}</span>
+                                            </h6>
+                                            
+                                            <div class="choices-container d-flex flex-column gap-2 ps-2">
+                                                {% for choice in q.choices.all %}
+                                                    <div class="form-check custom-check p-3 rounded-3 border bg-light-hover transition-card">
+                                                        <input class="form-check-input ms-0 me-3" type="radio" 
+                                                               name="question_{{ q.id }}" 
+                                                               id="choice_{{ choice.id }}" 
+                                                               value="{{ choice.id }}">
+                                                        <label class="form-check-label w-100" for="choice_{{ choice.id }}">
+                                                            {{ choice.choice_text }}
+                                                        </label>
+                                                    </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill shadow-sm" id="btn-submit-exam">
+                                    Submit Examination <i class="fa-solid fa-paper-plane ms-2"></i>
+                                </button>
+                            </form>
+                        {% else %}
+                            <div class="alert alert-warning rounded-4 border-0 mb-0 shadow-sm">
+                                <i class="fa-solid fa-triangle-exclamation me-2 text-warning fs-5"></i>
+                                No exam questions are available for this course yet.
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+        {% else %}
+            <!-- Unenrolled / Anonymous message -->
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5 mb-5 bg-glass-dark">
+                <i class="fa-solid fa-lock text-muted fa-3x mb-3"></i>
+                <h4 class="fw-bold text-dark">Lessons and Exam Locked</h4>
+                <p class="text-muted px-md-5 small mb-4">
+                    To view the lessons, study the materials, and take the examination, you must be enrolled in this course.
+                </p>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'enroll' %}" method="post" class="d-inline-block">
+                        {% csrf_token %}
+                        <input type="hidden" name="course_id" value="{{ course.id }}">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 shadow" id="btn-enroll-submit">
+                            Enroll Now <i class="fa-solid fa-user-plus ms-2"></i>
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary btn-lg rounded-pill px-5 shadow" id="btn-enroll-login">
+                        Log In to Enroll <i class="fa-solid fa-sign-in-alt ms-2"></i>
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-lg-4">
+        <!-- Instructors Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-glass">
+            <h5 class="fw-bold mb-3 border-bottom pb-2 text-dark"><i class="fa-solid fa-user-tie me-2 text-primary"></i>Course Instructors</h5>
+            <div class="d-flex flex-column gap-3">
+                {% for instructor in course.instructors.all %}
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="avatar-placeholder rounded-circle bg-primary-light text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px;">
+                            {{ instructor.username|slice:":2"|upper }}
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-0 text-dark">{{ instructor.username }}</h6>
+                            <span class="small text-muted">{{ instructor.email|default:"Instructor" }}</span>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="small text-muted mb-0">No instructors assigned to this course.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Course Quick details card -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-glass text-dark">
+            <h5 class="fw-bold mb-3 border-bottom pb-2"><i class="fa-solid fa-circle-info me-2 text-primary"></i>Quick Summary</h5>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0">
+                <li class="d-flex justify-content-between small">
+                    <span class="text-muted">Status</span>
+                    <span class="badge bg-success-light text-success rounded-pill">Active</span>
+                </li>
+                <li class="d-flex justify-content-between small">
+                    <span class="text-muted">Total Lessons</span>
+                    <span class="fw-bold">{{ lessons.count }}</span>
+                </li>
+                <li class="d-flex justify-content-between small">
+                    <span class="text-muted">Total Exam Questions</span>
+                    <span class="fw-bold">{{ questions.count }}</span>
+                </li>
+                <li class="d-flex justify-content-between small">
+                    <span class="text-muted">Total Grade Points</span>
+                    <span class="fw-bold text-primary">{{ total_possible_score }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

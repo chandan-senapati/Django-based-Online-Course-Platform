@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home | AntigravityEdu{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row align-items-center py-5 my-3 g-5">
+    <div class="col-lg-6 text-center text-lg-start">
+        <h1 class="display-4 fw-bold lh-sm mb-3 title-main">
+            Expand Your Horizon With <span class="text-gradient">AntigravityEdu</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+            Access premium course material, learn from expert instructors, and test your knowledge using our integrated examinations platform.
+        </p>
+        <div class="d-flex justify-content-center justify-content-lg-start gap-3">
+            <a href="{% url 'course_list' %}" class="btn btn-primary btn-lg px-4 rounded-pill shadow" id="hero-btn-browse">
+                Browse Courses
+            </a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg px-4 rounded-pill" id="hero-btn-join">
+                    Join for Free
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="hero-image-wrapper text-center">
+            <!-- Representing interactive design elements instead of image placeholder -->
+            <div class="card bg-glass p-4 border-0 shadow-lg text-start rounded-4 max-width-card mx-auto">
+                <h5 class="mb-3 text-primary"><i class="fa-solid fa-rocket me-2"></i>What's New?</h5>
+                <div class="mb-3">
+                    <span class="badge bg-success-light text-success rounded-pill mb-2">Platform Update</span>
+                    <h6>Interactive Exam Submissions</h6>
+                    <p class="small text-muted mb-0">You can now view instant question analysis and score details after submissions.</p>
+                </div>
+                <hr class="text-secondary">
+                <div class="d-flex align-items-center justify-content-between">
+                    <span class="small text-muted"><i class="fa-solid fa-users me-1 text-primary"></i> 10,000+ Enrolled Students</span>
+                    <a href="{% url 'course_list' %}" class="btn btn-sm btn-link text-decoration-none text-primary px-0">Explore <i class="fa-solid fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row py-5 my-5 text-center g-4 bg-glass-dark rounded-4 shadow-sm border border-secondary-subtle">
+    <div class="col-md-4">
+        <div class="feature-icon bg-primary-light text-primary rounded-circle mb-3 mx-auto">
+            <i class="fa-solid fa-book-open fs-4"></i>
+        </div>
+        <h5 class="fw-bold">Comprehensive Lessons</h5>
+        <p class="text-muted small px-3">Organized educational materials prepared directly by domain subject experts.</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon bg-warning-light text-warning rounded-circle mb-3 mx-auto">
+            <i class="fa-solid fa-paste fs-4"></i>
+        </div>
+        <h5 class="fw-bold">Self-paced Exams</h5>
+        <p class="text-muted small px-3">Take multiple-choice tests at the end of courses to validate and review your understanding.</p>
+    </div>
+    <div class="col-md-4">
+        <div class="feature-icon bg-info-light text-info rounded-circle mb-3 mx-auto">
+            <i class="fa-solid fa-chart-line fs-4"></i>
+        </div>
+        <h5 class="fw-bold">Instant Analysis</h5>
+        <p class="text-muted small px-3">Detailed results and feedback indicating correct selections vs selected options.</p>
+    </div>
+</div>
+
+<!-- Featured Courses Section -->
+<div class="my-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Featured Courses</h2>
+            <p class="text-muted mb-0">Our newly published and most popular educational pathways.</p>
+        </div>
+        <a href="{% url 'course_list' %}" class="btn btn-outline-primary rounded-pill px-3" id="btn-view-all">View All</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for course in featured_courses %}
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm rounded-4 hover-shadow transition-card bg-glass">
+                    {% if course.image %}
+                        <img src="{{ course.image.url }}" class="card-img-top rounded-top-4 object-fit-cover" height="200" alt="{{ course.name }}">
+                    {% else %}
+                        <div class="card-img-top rounded-top-4 bg-secondary d-flex align-items-center justify-content-center text-white" style="height: 200px;">
+                            <i class="fa-solid fa-graduation-cap fa-4x text-light-secondary opacity-50"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary-light text-primary rounded-pill small">{{ course.pub_date|date:"M Y" }}</span>
+                            <span class="small text-muted"><i class="fa-solid fa-user-group me-1 text-primary"></i> {{ course.total_enrollment }} Enrolled</span>
+                        </div>
+                        <h5 class="card-title fw-bold text-dark mb-2">{{ course.name }}</h5>
+                        <p class="card-text text-muted small flex-grow-1">{{ course.description|truncatechars:120 }}</p>
+                        
+                        <div class="instructors-sec mb-3">
+                            <p class="small text-muted mb-1"><strong>Instructors:</strong></p>
+                            {% for inst in course.instructors.all %}
+                                <span class="badge bg-light text-dark border me-1">{{ inst.username }}</span>
+                            {% empty %}
+                                <span class="small text-muted">No instructors assigned</span>
+                            {% endfor %}
+                        </div>
+
+                        <a href="{% url 'course_detail' course.id %}" class="btn btn-primary w-100 rounded-pill mt-auto" id="course-card-btn-{{ course.id }}">
+                            View Course Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="p-4 bg-light rounded-4">
+                    <i class="fa-regular fa-folder-open fa-3x text-muted mb-3"></i>
+                    <p class="lead mb-0 text-muted">No courses have been published yet.</p>
+                    {% if user.is_superuser %}
+                        <a href="{% url 'admin:project_app_course_add' %}" class="btn btn-primary rounded-pill px-4 mt-3" target="_blank">Add First Course</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

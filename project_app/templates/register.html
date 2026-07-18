@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Register | AntigravityEdu{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-glass border-top-primary">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="icon-wrapper bg-primary-light text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-user-plus fs-4"></i>
+                    </div>
+                    <h3 class="fw-bold mb-1">Create Account</h3>
+                    <p class="text-muted small">Join us to start learning and tracking your progress.</p>
+                </div>
+
+                <form method="post" id="register-form" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if register_form.non_field_errors %}
+                        <div class="alert alert-danger rounded-3 border-0 small mb-4 py-2">
+                            {% for error in register_form.non_field_errors %}
+                                <p class="mb-0"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        {% for field in register_form %}
+                            <div class="col-12 {% if field.name == 'first_name' or field.name == 'last_name' %}col-md-6{% endif %} mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label small fw-bold text-dark d-flex justify-content-between">
+                                    <span>{{ field.label }}</span>
+                                    {% if field.field.required %}
+                                        <span class="text-danger small">*</span>
+                                    {% else %}
+                                        <span class="text-muted small font-weight-normal">(optional)</span>
+                                    {% endif %}
+                                </label>
+                                
+                                <input type="{{ field.field.widget.input_type|default:'text' }}" 
+                                       name="{{ field.name }}" 
+                                       id="{{ field.id_for_label }}" 
+                                       class="form-control rounded-pill px-3 py-2 bg-light-subtle {% if field.errors %}is-invalid{% endif %}"
+                                       placeholder="Enter {{ field.label|lower }}"
+                                       {% if field.field.required %}required{% endif %}>
+                                
+                                {% if field.help_text %}
+                                    <div class="form-text text-muted ps-2" style="font-size: 0.75rem;">
+                                        {{ field.help_text|safe }}
+                                    </div>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                    <div class="invalid-feedback ps-2">
+                                        {% for error in field.errors %}
+                                            {{ error }}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 mt-3 shadow-sm" id="btn-register-submit">
+                        Create Account <i class="fa-solid fa-circle-check ms-2"></i>
+                    </button>
+                </form>
+
+                <hr class="my-4 text-muted">
+
+                <div class="text-center">
+                    <p class="small text-muted mb-0">Already have an account? 
+                        <a href="{% url 'login' %}" class="text-decoration-none text-primary fw-bold" id="link-login">Sign In here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
